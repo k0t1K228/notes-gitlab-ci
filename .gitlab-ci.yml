@@ -1,0 +1,8 @@
+stages: [check]
+
+hello:
+  stage: check
+  image: python:3.14-alpine
+  script:
+    - python --version
+    - echo "Ветка $CI_COMMIT_BRANCH, коммит $CI_COMMIT_SHORT_SHA"
