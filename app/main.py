@@ -3,7 +3,7 @@ from itertools import count
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="notes")
+app = FastAPI(title="notes", version="0.2.0")
 
 
 class NoteIn(BaseModel):
