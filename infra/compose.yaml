@@ -1,0 +1,39 @@
+name: pipeline-lab
+
+services:
+  gitlab:
+    image: gitlab/gitlab-ce:19.7.0-ce.0
+    hostname: gitlab.test
+    shm_size: 256m
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://gitlab.test:8929'
+        registry_external_url 'http://gitlab.test:5050'
+        gitlab_rails['gitlab_shell_ssh_port'] = 2224
+        # экономим память
+        puma['worker_processes'] = 2
+        sidekiq['concurrency'] = 10
+        prometheus_monitoring['enable'] = false
+    ports:
+      - "127.0.0.1:8929:8929"
+      - "127.0.0.1:2224:22"
+      - "127.0.0.1:5050:5050"
+    volumes:
+      - config:/etc/gitlab
+      - logs:/var/log/gitlab
+      - data:/var/opt/gitlab
+    networks:
+      default:
+        aliases: [gitlab.test]
+
+  runner:
+    image: gitlab/gitlab-runner:alpine-v19.7.0
+    volumes:
+      - runner-config:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  config:
+  logs:
+  data:
+  runner-config:
