@@ -1,5 +1,4 @@
-stages: [lint, test, build]
-
+stages: [lint, test, build, staging, production]
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 
@@ -42,3 +41,37 @@ build:
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+.deploy:
+  image: docker:29-cli
+  cache: []
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - export IMAGE="$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker compose -f deploy/compose.yaml -p "notes-$CI_ENVIRONMENT_NAME" up -d --wait
+
+staging:
+  extends: .deploy
+  stage: staging
+  variables:
+    PORT: "8001"
+  environment:
+    name: staging
+    url: http://localhost:8001/docs
+  resource_group: staging
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+production:
+  extends: .deploy
+  stage: production
+  variables:
+    PORT: "8002"
+  environment:
+    name: production
+    url: http://localhost:8002/docs
+  resource_group: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual

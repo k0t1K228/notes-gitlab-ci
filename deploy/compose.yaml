@@ -1,0 +1,11 @@
+services:
+  app:
+    image: ${IMAGE:?}
+    ports:
+      - "127.0.0.1:${PORT:?}:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
